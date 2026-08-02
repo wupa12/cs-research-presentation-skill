@@ -1,0 +1,4 @@
+interface:
+  display_name: "CS Research Presentation"
+  short_description: "Build rigorous computer science research decks"
+  default_prompt: "Use $cs-research-presentation to turn my research materials into a clear, rigorous academic presentation."
