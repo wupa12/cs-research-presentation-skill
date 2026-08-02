@@ -87,39 +87,132 @@ GitHub 仓库：`cs-research-presentation-skill`
 交付最终文件与必要的缺失信息说明
 ```
 
-## 安装
+## 平台兼容性
 
-### Windows PowerShell
+本仓库采用 `SKILL.md` + 可选资源目录的 Agent Skills 结构，可同时用于 Codex 和 Claude Code。
+
+| 文件或目录 | Codex | Claude Code |
+| --- | --- | --- |
+| `SKILL.md` | 使用 | 使用 |
+| `references/` | 使用 | 使用 |
+| `agents/openai.yaml` | 用于 Codex/ChatGPT 界面元数据 | 忽略，不影响 Skill 执行 |
+| `README.md` | 面向仓库使用者 | 面向仓库使用者 |
+
+Skill 的通用工作流在两个平台保持一致；显式调用语法和安装目录不同。
+
+## 在 Codex 中安装和使用
+
+Codex 支持个人级和项目级 Skill。个人级 Skill 对本机用户的所有项目生效；项目级 Skill 适合随代码仓库共享。
+
+### 个人级安装
+
+Windows PowerShell：
 
 ```powershell
-git clone https://github.com/wupa12/cs-research-presentation-skill.git "$env:USERPROFILE\.codex\skills\cs-research-presentation"
+git clone https://github.com/wupa12/cs-research-presentation-skill.git "$HOME\.agents\skills\cs-research-presentation"
 ```
 
-### macOS 或 Linux
+macOS 或 Linux：
 
 ```bash
-git clone https://github.com/wupa12/cs-research-presentation-skill.git ~/.codex/skills/cs-research-presentation
+git clone https://github.com/wupa12/cs-research-presentation-skill.git ~/.agents/skills/cs-research-presentation
 ```
 
-安装后重新启动 Codex，或开启一个新的任务，使 Skill 被重新发现。
+### 项目级安装
 
-也可以将仓库下载后手动放入：
+在目标项目根目录执行：
 
-```text
-~/.codex/skills/cs-research-presentation/
+```bash
+git clone https://github.com/wupa12/cs-research-presentation-skill.git .agents/skills/cs-research-presentation
 ```
 
-目录中必须能够直接看到 `SKILL.md`。
+如果不希望把完整 Git 历史嵌套进项目，可以下载仓库源码，并将内容复制到 `.agents/skills/cs-research-presentation/`。
 
-## 使用方法
+### 在 Codex 中调用
 
-显式调用 Skill：
+显式调用：
 
 ```text
 使用 $cs-research-presentation，根据这篇论文制作一份12分钟中文组会汇报。
 ```
 
-如果 Codex 已启用隐式 Skill 调用，也可以直接描述科研汇报任务。
+在 Codex CLI 或 IDE 扩展中，可以运行 `/skills` 查看已经发现的 Skills，也可以输入 `$` 选择 `cs-research-presentation`。
+
+隐式调用：
+
+```text
+根据这篇论文制作一份面向计算机学院研究生的12分钟中文组会汇报，
+重点解释方法、实验可信度和局限。
+```
+
+Codex 会根据 `SKILL.md` 中的 `description` 判断是否自动调用。Codex 通常会自动检测 Skill 变更；如果没有出现，重新启动 Codex。
+
+## 在 Claude Code 中安装和使用
+
+Claude Code 同样支持个人级和项目级 Skill。当前 Skill 的通用 frontmatter 只包含 `name` 和 `description`，可以直接被 Claude Code 识别。
+
+### 个人级安装
+
+Windows PowerShell：
+
+```powershell
+git clone https://github.com/wupa12/cs-research-presentation-skill.git "$HOME\.claude\skills\cs-research-presentation"
+```
+
+macOS 或 Linux：
+
+```bash
+git clone https://github.com/wupa12/cs-research-presentation-skill.git ~/.claude/skills/cs-research-presentation
+```
+
+### 项目级安装
+
+在目标项目根目录执行：
+
+```bash
+git clone https://github.com/wupa12/cs-research-presentation-skill.git .claude/skills/cs-research-presentation
+```
+
+项目级目录可以提交到版本控制，让团队成员共同使用。安装目录中必须能够直接看到 `SKILL.md`，不要额外嵌套一层仓库目录。
+
+### 在 Claude Code 中调用
+
+显式调用：
+
+```text
+/cs-research-presentation 根据这篇论文制作一份12分钟中文组会汇报，
+并标记当前材料中缺少的实验数据和引用。
+```
+
+隐式调用：
+
+```text
+请把我的开题报告整理成10分钟计算机专业硕士开题答辩PPT，
+突出研究问题、技术路线、创新点、实验计划和风险。
+```
+
+Claude Code 会根据 Skill 的 `description` 自动判断是否调用。可以询问“当前有哪些 Skills？”确认安装结果，也可以直接输入 `/cs-research-presentation` 测试。
+
+Claude Code 会监听已有 Skill 目录中的 `SKILL.md` 变更；如果会话启动时顶层 `skills` 目录尚不存在，创建后需要重新启动 Claude Code。
+
+> 注意：本机 `~/.claude/skills/` 中的个人 Skill 不会自动进入 Claude 的远程云会话。远程使用时，应把 Skill 放入项目仓库的 `.claude/skills/`，或通过 Claude 支持的账户级 Skill/插件方式启用。
+
+## 更新和卸载
+
+进入安装目录后更新：
+
+```bash
+git pull --ff-only
+```
+
+卸载时删除对应的 Skill 目录即可。删除前确认目标是单个 Skill 目录，例如：
+
+```text
+~/.agents/skills/cs-research-presentation
+~/.claude/skills/cs-research-presentation
+```
+
+## 使用示例
 
 ### 论文解读示例
 
@@ -221,6 +314,12 @@ cs-research-presentation/
 - 基于“RAG 幻觉缓解论文12分钟组会汇报”的独立场景测试。
 
 独立测试能够正确控制页数和讲述时间，并在只有摘要级信息时保留实验数据、方法细节和引用缺口，没有补造结果。
+
+## 相关标准与官方文档
+
+- [OpenAI：Build skills](https://learn.chatgpt.com/docs/build-skills)
+- [Anthropic：Extend Claude with skills](https://code.claude.com/docs/en/slash-commands)
+- [Agent Skills 开放规范](https://agentskills.io/specification)
 
 ## 开发与校验
 
